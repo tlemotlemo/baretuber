@@ -1,0 +1,43 @@
+[gd_scene load_steps=7 format=3 uid="uid://kihkg5mecm4e"]
+
+[ext_resource type="Script" uid="uid://c76msl0rhc4yl" path="res://script/tuber.gd" id="1_37kl0"]
+[ext_resource type="Script" uid="uid://bdck5xkdgejqd" path="res://script/jump.gd" id="2_8uh7m"]
+[ext_resource type="Script" uid="uid://bgonta4kgtbwo" path="res://script/photo_tuber.gd" id="4_g14j6"]
+[ext_resource type="Texture2D" uid="uid://dtkjsf0qto2hh" path="res://image/tubetest_idle.png" id="5_vbegm"]
+[ext_resource type="Texture2D" uid="uid://8xrok3jgpueu" path="res://image/tubetest_talk.png" id="6_ehkex"]
+
+[sub_resource type="AudioStreamMicrophone" id="AudioStreamMicrophone_mf4mk"]
+
+[node name="Node3D" type="Node2D"]
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamMicrophone_mf4mk")
+autoplay = true
+bus = &"Microphone"
+
+[node name="Tuber" type="Node" parent="."]
+script = ExtResource("1_37kl0")
+threshold = 0.1
+metadata/_custom_type_script = "uid://c76msl0rhc4yl"
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="TuberRoot" type="Node2D" parent="."]
+
+[node name="Jump" type="CharacterBody2D" parent="TuberRoot"]
+motion_mode = 1
+script = ExtResource("2_8uh7m")
+jump_height = 128.0
+time_to_peak = 0.1
+time_to_fall = 0.2
+
+[node name="Sprite2D" type="Sprite2D" parent="TuberRoot/Jump"]
+texture = ExtResource("6_ehkex")
+script = ExtResource("4_g14j6")
+idle_image = ExtResource("5_vbegm")
+talking_image = ExtResource("6_ehkex")
+metadata/_custom_type_script = "uid://bgonta4kgtbwo"
+
+[connection signal="passed_threshold" from="Tuber" to="TuberRoot/Jump" method="jump"]
+[connection signal="passed_threshold" from="Tuber" to="TuberRoot/Jump/Sprite2D" method="talk"]
+[connection signal="returned_below_threshold" from="Tuber" to="TuberRoot/Jump/Sprite2D" method="stop_talking"]
